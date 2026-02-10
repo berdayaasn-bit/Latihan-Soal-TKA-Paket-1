@@ -1,0 +1,472 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tes Kemampuan Akademik - Edisi Luar Angkasa</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Quicksand:wght@400;600&display=swap');
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background: radial-gradient(ellipse at bottom, #1b2735 0%, #090a0f 100%);
+            color: #fff;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify_content: center;
+            align-items: flex-start; /* Changed from center to allow top scrolling */
+            min-height: 100vh;
+            overflow-y: auto; /* Enable vertical scrolling */
+        }
+
+        /* Stars Background Animation */
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: transparent;
+            pointer-events: none; /* Click through */
+        }
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle var(--duration) infinite ease-in-out;
+        }
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; transform: scale(0.8); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            box-shadow: 0 0 30px rgba(0, 191, 255, 0.3);
+            width: 100%;
+            max-width: 700px;
+            padding: 30px;
+            position: relative;
+            text-align: center;
+            margin-top: 20px;
+            margin-bottom: 50px; /* Space at bottom for scrolling */
+        }
+
+        h1 {
+            font-family: 'Fredoka One', cursive;
+            color: #00d2ff;
+            text-shadow: 0 0 10px #00d2ff;
+            font-size: 2.2em; /* Slightly smaller for mobile */
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+            line-height: 1.2;
+        }
+
+        .subtitle {
+            color: #a0c4ff;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+
+        .reading-text {
+            background: rgba(0, 0, 0, 0.4);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: left;
+            margin-bottom: 20px;
+            border-left: 5px solid #ffcc00;
+            font-size: 1em;
+            line-height: 1.6;
+        }
+
+        .question-card {
+            display: none;
+            text-align: left;
+        }
+        .question-card.active {
+            display: block;
+            animation: slideIn 0.6s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+        }
+
+        .question-text {
+            font-size: 1.2em;
+            margin-bottom: 20px;
+            font-weight: 600;
+            color: #fff;
+            line-height: 1.4;
+        }
+
+        .options {
+            display: grid;
+            gap: 12px;
+        }
+
+        .option-btn {
+            padding: 15px 20px;
+            border: 2px solid #4a90e2;
+            border-radius: 12px;
+            background: rgba(0, 20, 40, 0.7);
+            color: white;
+            cursor: pointer;
+            text-align: left;
+            font-size: 1em;
+            transition: all 0.3s;
+            font-family: 'Quicksand', sans-serif;
+            position: relative;
+            overflow: hidden;
+            width: 100%; /* Ensure full width */
+            box-sizing: border-box; /* Include padding in width */
+        }
+
+        .option-btn:hover {
+            background: rgba(74, 144, 226, 0.4);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .option-btn.correct {
+            background: #2ecc71;
+            border-color: #27ae60;
+            box-shadow: 0 0 15px #2ecc71;
+        }
+        .option-btn.wrong {
+            background: #e74c3c;
+            border-color: #c0392b;
+            box-shadow: 0 0 15px #e74c3c;
+        }
+
+        .feedback {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.95);
+            color: #333;
+            display: none;
+            font-weight: 500;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        .feedback.show {
+            display: block;
+            animation: popIn 0.4s;
+        }
+
+        .btn-next {
+            background: linear-gradient(45deg, #ffcc00, #ff9900);
+            color: #fff;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 25px;
+            box-shadow: 0 4px 15px rgba(255, 153, 0, 0.4);
+            display: none;
+            transition: transform 0.2s;
+            width: 100%;
+        }
+        .btn-next:hover {
+            transform: scale(1.02);
+        }
+
+        .progress-container {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            margin-bottom: 25px;
+            overflow: hidden;
+        }
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #00d2ff, #3a7bd5);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        /* Success Screen */
+        .result-card {
+            display: none;
+        }
+        .score-box {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .badge {
+            font-size: 3em;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(50px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.8); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* Mobile Adjustments */
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+                margin-top: 10px;
+            }
+            h1 { font-size: 1.8em; }
+            .option-btn { padding: 12px 15px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="stars" id="star-container"></div>
+
+<div class="container">
+    <div id="quiz-area">
+        <h1>MISI ANTARIKSA</h1>
+        <p class="subtitle">Literasi & Numerasi - SD Level</p>
+        
+        <div class="progress-container">
+            <div class="progress-bar" id="progress"></div>
+        </div>
+
+        <div id="questions-container">
+            <!-- Soal Literasi -->
+            <div class="question-card active" id="q-0">
+                <div class="reading-text">
+                    <strong>🚀 Cerita: Roket Kardus Budi</strong><br>
+                    Budi sangat suka melihat bulan. Di gudang, ia menemukan kardus bekas kulkas. "Aha! Aku akan membuat roket!" serunya. Budi mengecat kardus itu dengan warna putih dan merah. Ia memakai helm sepeda sebagai helm astronaut. "Siap meluncur!" teriaknya sambil masuk ke dalam kardus. Meskipun hanya di halaman rumah, Budi merasa sudah sampai di luar angkasa.
+                </div>
+                <div class="question-text">1. Apa yang digunakan Budi untuk membuat roket? (Literasi - Informasi Tersurat)</div>
+                <div class="options">
+                    <button class="option-btn" onclick="checkAnswer(0, 0, this)">A. Besi tua dari bengkel</button>
+                    <button class="option-btn" onclick="checkAnswer(0, 1, this)">B. Kardus bekas kulkas</button>
+                    <button class="option-btn" onclick="checkAnswer(0, 2, this)">C. Kayu dari pohon</button>
+                    <button class="option-btn" onclick="checkAnswer(0, 3, this)">D. Plastik warna-warni</button>
+                </div>
+                <div class="feedback" id="feed-0">
+                    <strong>Jawaban: B</strong><br>
+                    Teks menyebutkan: "Di gudang, ia menemukan kardus bekas kulkas."
+                </div>
+            </div>
+
+            <div class="question-card" id="q-1">
+                 <div class="reading-text">
+                    (Lanjutan Cerita: Roket Kardus Budi)<br>
+                    ... "Siap meluncur!" teriaknya sambil masuk ke dalam kardus. Meskipun hanya di halaman rumah, Budi merasa sudah sampai di luar angkasa.
+                </div>
+                <div class="question-text">2. Di mana sebenarnya Budi berada saat bermain? (Literasi - Inferensi)</div>
+                <div class="options">
+                    <button class="option-btn" onclick="checkAnswer(1, 0, this)">A. Di Bulan</button>
+                    <button class="option-btn" onclick="checkAnswer(1, 1, this)">B. Di dalam gudang</button>
+                    <button class="option-btn" onclick="checkAnswer(1, 2, this)">C. Di halaman rumah</button>
+                    <button class="option-btn" onclick="checkAnswer(1, 3, this)">D. Di stasiun luar angkasa</button>
+                </div>
+                <div class="feedback" id="feed-1">
+                    <strong>Jawaban: C</strong><br>
+                    Kalimat terakhir menyebutkan: "Meskipun hanya di halaman rumah..."
+                </div>
+            </div>
+
+             <div class="question-card" id="q-2">
+                 <div class="reading-text">
+                    <strong>🪐 Fakta: Planet Jupiter</strong><br>
+                    Jupiter adalah planet terbesar di Tata Surya kita. Planet ini sangat besar sehingga semua planet lain bisa muat di dalamnya. Jupiter terbentuk dari gas, jadi kita tidak bisa mendarat di sana seperti di Bumi atau Bulan.
+                </div>
+                <div class="question-text">3. Mengapa kita tidak bisa mendarat di Jupiter? (Literasi - Evaluasi)</div>
+                <div class="options">
+                    <button class="option-btn" onclick="checkAnswer(2, 0, this)">A. Karena terlalu jauh</button>
+                    <button class="option-btn" onclick="checkAnswer(2, 1, this)">B. Karena terbentuk dari gas</button>
+                    <button class="option-btn" onclick="checkAnswer(2, 2, this)">C. Karena terlalu panas</button>
+                    <button class="option-btn" onclick="checkAnswer(2, 3, this)">D. Karena ada alien</button>
+                </div>
+                <div class="feedback" id="feed-2">
+                    <strong>Jawaban: B</strong><br>
+                    Teks menjelaskan: "Jupiter terbentuk dari gas, jadi kita tidak bisa mendarat di sana..."
+                </div>
+            </div>
+
+            <!-- Soal Numerasi -->
+            <div class="question-card" id="q-3">
+                <div class="reading-text">
+                   <strong>🔢 Misi Bahan Bakar</strong><br>
+                   Satu roket membutuhkan 3 tangki bahan bakar untuk terbang ke Stasiun Luar Angkasa.
+                </div>
+                <div class="question-text">4. Jika ada 4 roket yang akan terbang, berapa total tangki bahan bakar yang dibutuhkan? (Numerasi - Bilangan)</div>
+                <div class="options">
+                    <button class="option-btn" onclick="checkAnswer(3, 0, this)">A. 7 tangki</button>
+                    <button class="option-btn" onclick="checkAnswer(3, 1, this)">B. 9 tangki</button>
+                    <button class="option-btn" onclick="checkAnswer(3, 2, this)">C. 12 tangki</button>
+                    <button class="option-btn" onclick="checkAnswer(3, 3, this)">D. 15 tangki</button>
+                </div>
+                <div class="feedback" id="feed-3">
+                    <strong>Jawaban: C (12 tangki)</strong><br>
+                    4 roket x 3 tangki/roket = 12 tangki.
+                </div>
+            </div>
+
+            <div class="question-card" id="q-4">
+                 <div class="reading-text">
+                   <strong>🌟 Bentuk Benda Langit</strong><br>
+                   Matahari dan Bulan terlihat berbentuk bundar di langit.
+                </div>
+                <div class="question-text">5. Bangun ruang apakah yang paling mirip dengan bentuk Bulan dan Matahari? (Numerasi - Geometri)</div>
+                <div class="options">
+                    <button class="option-btn" onclick="checkAnswer(4, 0, this)">A. Kubus</button>
+                    <button class="option-btn" onclick="checkAnswer(4, 1, this)">B. Balok</button>
+                    <button class="option-btn" onclick="checkAnswer(4, 2, this)">C. Tabung</button>
+                    <button class="option-btn" onclick="checkAnswer(4, 3, this)">D. Bola</button>
+                </div>
+                <div class="feedback" id="feed-4">
+                    <strong>Jawaban: D (Bola)</strong><br>
+                    Benda langit seperti planet dan bintang berbentuk bola.
+                </div>
+            </div>
+
+             <div class="question-card" id="q-5">
+                 <div class="reading-text">
+                   <strong>📊 Data Pengamatan Bintang</strong><br>
+                   Budi mencatat jumlah bintang jatuh yang ia lihat:<br>
+                   - Senin: ⭐⭐ (2)<br>
+                   - Selasa: ⭐⭐⭐⭐ (4)<br>
+                   - Rabu: ⭐⭐⭐ (3)
+                </div>
+                <div class="question-text">6. Berapa selisih bintang jatuh yang dilihat pada hari Selasa dan Senin? (Numerasi - Data)</div>
+                <div class="options">
+                    <button class="option-btn" onclick="checkAnswer(5, 0, this)">A. 1 bintang</button>
+                    <button class="option-btn" onclick="checkAnswer(5, 1, this)">B. 2 bintang</button>
+                    <button class="option-btn" onclick="checkAnswer(5, 2, this)">C. 3 bintang</button>
+                    <button class="option-btn" onclick="checkAnswer(5, 3, this)">D. 6 bintang</button>
+                </div>
+                <div class="feedback" id="feed-5">
+                    <strong>Jawaban: B (2 bintang)</strong><br>
+                    Selasa (4) - Senin (2) = 2 bintang.
+                </div>
+            </div>
+
+        </div>
+        
+        <button class="btn-next" id="btn-next" onclick="nextQuestion()">Lanjut Misi 🚀</button>
+    </div>
+
+    <div id="result-area" class="result-card">
+        <div style="font-size: 5em;">👨‍🚀</div>
+        <h1>SUKSES!</h1>
+        <h2 style="color: #00d2ff; letter-spacing: 2px;">TES KEMAMPUAN AKADEMIK</h2>
+        
+        <div class="score-box">
+            <span class="badge">🌟</span>
+            <h3>Skor Akhir Kamu:</h3>
+            <h1 id="final-score" style="font-size: 4em; margin: 10px 0;">0</h1>
+            <p id="final-message">Luar biasa!</p>
+        </div>
+
+        <button class="btn-next" style="display:inline-block;" onclick="location.reload()">Main Lagi 🔄</button>
+    </div>
+</div>
+
+<script>
+    // Star Generation
+    const starContainer = document.getElementById('star-container');
+    for(let i=0; i<100; i++) {
+        const star = document.createElement('div');
+        star.className = 'star';
+        star.style.left = Math.random() * 100 + '%';
+        star.style.top = Math.random() * 100 + '%';
+        star.style.width = Math.random() * 3 + 'px';
+        star.style.height = star.style.width;
+        star.style.setProperty('--duration', Math.random() * 3 + 2 + 's');
+        starContainer.appendChild(star);
+    }
+
+    // Quiz Logic
+    const answers = [1, 2, 1, 2, 3, 1]; // Correct indexes: B, C, B, C, D, B
+    let currentQ = 0;
+    let score = 0;
+    const totalQ = 6;
+
+    function checkAnswer(qIndex, optIndex, btn) {
+        // Disable buttons
+        const parent = btn.parentElement;
+        const buttons = parent.getElementsByClassName('option-btn');
+        for(let b of buttons) {
+            b.disabled = true;
+            b.style.cursor = 'default';
+        }
+
+        const feedback = document.getElementById('feed-' + qIndex);
+        
+        if(optIndex === answers[qIndex]) {
+            btn.classList.add('correct');
+            score++;
+            btn.innerHTML += ' ✅';
+        } else {
+            btn.classList.add('wrong');
+            btn.innerHTML += ' ❌';
+            // Highlight correct
+            buttons[answers[qIndex]].classList.add('correct');
+        }
+        
+        feedback.classList.add('show');
+        
+        // Progress Bar
+        const percent = ((qIndex + 1) / totalQ) * 100;
+        document.getElementById('progress').style.width = percent + '%';
+
+        // Show Next Button
+        const nextBtn = document.getElementById('btn-next');
+        nextBtn.style.display = 'block';
+        
+        if(qIndex === totalQ - 1) {
+            nextBtn.innerHTML = 'Selesaikan Misi 🏁';
+        }
+        
+        // Auto scroll to bottom to see feedback/button
+        setTimeout(() => {
+             nextBtn.scrollIntoView({behavior: "smooth", block: "center"});
+        }, 300);
+    }
+
+    function nextQuestion() {
+        if(currentQ < totalQ - 1) {
+            document.getElementById('q-' + currentQ).classList.remove('active');
+            currentQ++;
+            document.getElementById('q-' + currentQ).classList.add('active');
+            document.getElementById('btn-next').style.display = 'none';
+            // Scroll to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else {
+            showResult();
+        }
+    }
+
+    function showResult() {
+        document.getElementById('quiz-area').style.display = 'none';
+        document.getElementById('result-area').style.display = 'block';
+        
+        const finalScore = Math.round((score / totalQ) * 100);
+        document.getElementById('final-score').innerText = finalScore;
+
+        let msg = "";
+        if(finalScore === 100) msg = "Misi Sukses Sempurna! Kamu Calon Astronaut Hebat! 🚀";
+        else if(finalScore >= 80) msg = "Misi Berhasil! Pengetahuanmu Luas Sekali! 🌌";
+        else if(finalScore >= 60) msg = "Bagus! Terus Belajar Menjelajah Ilmu! 🔭";
+        else msg = "Jangan Menyerah! Coba Misi Ini Lagi Ya! 🛸";
+        
+        document.getElementById('final-message').innerText = msg;
+    }
+</script>
+
+</body>
+</html>
